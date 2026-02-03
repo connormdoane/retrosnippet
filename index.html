@@ -1,16 +1,273 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="UTF-8" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>RetroSnippet</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .editor-container {
+      position: relative;
+      min-height: 150px;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .editor-container textarea,
+    .editor-container pre {
+      margin: 0;
+      padding: 10px;
+      border: none;
+      font-family: inherit;
+      font-size: inherit;
+      line-height: inherit;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+    .editor-container textarea {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      resize: none;
+      background: transparent;
+      color: transparent;
+      caret-color: inherit;
+      z-index: 1;
+      outline: none;
+      overflow: hidden;
+    }
+    .editor-container pre {
+      pointer-events: none;
+      min-height: 150px;
+      margin: 0;
+    }
+    .editor-container pre code {
+      font-family: inherit;
+      background: none;
+      padding: 0;
+    }
+    .theme-retro .editor-container textarea {
+      caret-color: #000;
+    }
+    .theme-retro.dark-mode .editor-container textarea {
+      caret-color: #0f0;
+    }
+  </style>
 </head>
-
 <body>
-  <div id="root"></div>
-  <script type="module" src="/src/main.tsx"></script>
-</body>
+  <div id="root">
+    <div class="app-container" id="app">
+      <header>
+        <div class="title-bar">
+          <div class="title-group">
+            <span>RetroSnippet.exe</span>
+            <a href="https://github.com/connormdoane/retrosnippet" target="_blank" rel="noopener noreferrer" class="github-link" title="View on GitHub">
+              <svg height="14" width="14" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+              </svg>
+            </a>
+          </div>
+          <div class="window-controls">
+            <div class="window-button">_</div>
+            <div class="window-button">□</div>
+            <div class="window-button">×</div>
+          </div>
+        </div>
+        <div class="content">
+          <h1>RetroSnippet</h1>
+          <p>Share code snippets the old fashioned way.</p>
+        </div>
+      </header>
 
+      <main>
+        <div id="snippet-card" class="snippet-wrapper">
+          <div class="snippet-card-container theme-retro" id="snippet-container">
+            <div class="window-title-bar">
+              <input type="text" value="Snippet.exe" class="window-title-input" id="title-input">
+              <div class="window-controls">
+                <div class="window-button">_</div>
+                <div class="window-button">□</div>
+                <div class="window-button">×</div>
+              </div>
+            </div>
+            <div class="editor-wrapper">
+              <div class="editor-container">
+                <pre><code class="language-python" id="code-display">def hello_world():
+    print("Hello, World!")
+
+# Write your code here...</code></pre>
+                <textarea id="code-input" spellcheck="false">def hello_world():
+    print("Hello, World!")
+
+# Write your code here...</textarea>
+              </div>
+            </div>
+          </div>
+          <div class="watermark" id="watermark">RetroSnippet</div>
+        </div>
+
+        <div class="controls-container" id="controls">
+          <div class="control-group">
+            <label class="control-label">Syntax Highlighting</label>
+            <div class="toggle-group">
+              <button class="toggle-btn active" id="btn-python" data-lang="python">Python</button>
+              <button class="toggle-btn" id="btn-cpp" data-lang="cpp">C++</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label">Mode</label>
+            <div class="toggle-group">
+              <button class="toggle-btn active" id="btn-light">Light</button>
+              <button class="toggle-btn" id="btn-dark">Dark</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label">Watermark</label>
+            <div class="toggle-group">
+              <button class="toggle-btn active" id="btn-watermark-on">On</button>
+              <button class="toggle-btn" id="btn-watermark-off">Off</button>
+            </div>
+          </div>
+
+          <button class="download-btn" id="download-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Download PNG
+          </button>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.js"></script>
+  <script>
+    (function() {
+      // State
+      let language = 'python';
+      let isDarkMode = false;
+      let showWatermark = true;
+
+      // Elements
+      const app = document.getElementById('app');
+      const snippetContainer = document.getElementById('snippet-container');
+      const codeInput = document.getElementById('code-input');
+      const codeDisplay = document.getElementById('code-display');
+      const titleInput = document.getElementById('title-input');
+      const watermark = document.getElementById('watermark');
+      const snippetCard = document.getElementById('snippet-card');
+
+      // Buttons
+      const btnPython = document.getElementById('btn-python');
+      const btnCpp = document.getElementById('btn-cpp');
+      const btnLight = document.getElementById('btn-light');
+      const btnDark = document.getElementById('btn-dark');
+      const btnWatermarkOn = document.getElementById('btn-watermark-on');
+      const btnWatermarkOff = document.getElementById('btn-watermark-off');
+      const downloadBtn = document.getElementById('download-btn');
+
+      // Highlight code
+      function highlightCode() {
+        const code = codeInput.value;
+        const lang = language === 'cpp' ? 'cpp' : 'python';
+        codeDisplay.className = 'language-' + lang;
+        codeDisplay.textContent = code;
+        Prism.highlightElement(codeDisplay);
+      }
+
+      // Sync textarea height with content
+      function syncHeight() {
+        const pre = codeDisplay.parentElement;
+        codeInput.style.height = pre.offsetHeight + 'px';
+      }
+
+      // Update language
+      function setLanguage(lang) {
+        language = lang;
+        btnPython.classList.toggle('active', lang === 'python');
+        btnCpp.classList.toggle('active', lang === 'cpp');
+        highlightCode();
+      }
+
+      // Update dark mode
+      function setDarkMode(dark) {
+        isDarkMode = dark;
+        app.classList.toggle('dark-mode', dark);
+        snippetContainer.classList.toggle('dark-mode', dark);
+        btnLight.classList.toggle('active', !dark);
+        btnDark.classList.toggle('active', dark);
+      }
+
+      // Update watermark
+      function setWatermark(show) {
+        showWatermark = show;
+        watermark.style.display = show ? 'block' : 'none';
+        btnWatermarkOn.classList.toggle('active', show);
+        btnWatermarkOff.classList.toggle('active', !show);
+      }
+
+      // Download as PNG
+      function downloadPng() {
+        htmlToImage.toPng(snippetCard, { cacheBust: true, pixelRatio: 2 })
+          .then(function(dataUrl) {
+            const link = document.createElement('a');
+            link.download = (titleInput.value || 'snippet') + '.png';
+            link.href = dataUrl;
+            link.click();
+          })
+          .catch(function(err) {
+            console.error('Failed to generate image', err);
+          });
+      }
+
+      // Event listeners
+      codeInput.addEventListener('input', function() {
+        highlightCode();
+        syncHeight();
+      });
+
+      codeInput.addEventListener('scroll', function() {
+        codeDisplay.parentElement.scrollTop = codeInput.scrollTop;
+        codeDisplay.parentElement.scrollLeft = codeInput.scrollLeft;
+      });
+
+      btnPython.addEventListener('click', function() { setLanguage('python'); });
+      btnCpp.addEventListener('click', function() { setLanguage('cpp'); });
+      btnLight.addEventListener('click', function() { setDarkMode(false); });
+      btnDark.addEventListener('click', function() { setDarkMode(true); });
+      btnWatermarkOn.addEventListener('click', function() { setWatermark(true); });
+      btnWatermarkOff.addEventListener('click', function() { setWatermark(false); });
+      downloadBtn.addEventListener('click', downloadPng);
+
+      // Initial highlight
+      highlightCode();
+      syncHeight();
+
+      // Handle tab key in textarea
+      codeInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          const start = this.selectionStart;
+          const end = this.selectionEnd;
+          this.value = this.value.substring(0, start) + '    ' + this.value.substring(end);
+          this.selectionStart = this.selectionEnd = start + 4;
+          highlightCode();
+        }
+      });
+    })();
+  </script>
+</body>
 </html>
